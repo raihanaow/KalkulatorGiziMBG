@@ -15,18 +15,16 @@ from .mckp import Params
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 PROVINSI = "Provinsi Jawa Timur"
 
-# !! SEMUA ANGKA DI BAWAH ADALAH ASUMSI SEMENTARA. Ganti dengan pedoman BGN / Permenkes 28/2019. !!
 PRESETS = {
     "sd_kelas_tinggi": dict(label="SD kelas 4-6", e_min=500, e_max=700, p_min=18, e_target=600, p_target=20),
     "sd_kelas_rendah": dict(label="SD kelas 1-3", e_min=400, e_max=600, p_min=14, e_target=500, p_target=16),
     "smp": dict(label="SMP", e_min=600, e_max=800, p_min=22, e_target=700, p_target=25),
 }
 
-# bahan yang harganya bervariasi antar kab/kota (hanya beras yang datanya tersedia)
 RICE_ITEMS = {"Beras medium": "beras medium", "Beras premium": "beras premium"}
 
 
-# ----------------------------------------------------------------------------- data
+#data
 @lru_cache(maxsize=1)
 def _base() -> pd.DataFrame:
     return pd.read_csv(DATA_DIR / "dataset_mbg_final.csv")
@@ -71,7 +69,7 @@ def list_bahan():
                     "unit_cost", "status_gizi", "status_harga"]].to_dict(orient="records")
 
 
-# ----------------------------------------------------------------------------- parameter
+#parameter
 def build_params(req: dict) -> Params:
     usia = req.get("usia", "sd_kelas_tinggi")
     if usia not in PRESETS:
@@ -97,7 +95,7 @@ def _prepare(req: dict):
     return prm, valid, items, limits
 
 
-# ----------------------------------------------------------------------------- format hasil
+#format hasil
 def _menu_rows(sel, valid):
     rows = []
     for i in sorted(sel, key=lambda i: valid.loc[i, "group_id"]):
@@ -123,7 +121,7 @@ def _summary(res, valid, prm):
     return out
 
 
-# ----------------------------------------------------------------------------- endpoint logic
+#endpoint logic
 def run_menu(req: dict) -> dict:
     prm, valid, items, limits = _prepare(req)
     res = mckp.solve_dp(items, limits, prm)

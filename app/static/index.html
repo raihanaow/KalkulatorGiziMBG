@@ -11,7 +11,7 @@
   body { margin:0; font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); }
   header { padding:18px 24px; border-bottom:1px solid var(--line); background:var(--card); }
   header h1 { margin:0; font-size:19px; } header p { margin:2px 0 0; color:var(--mute); font-size:13px; }
-  main { display:grid; grid-template-columns:290px 1fr 330px; gap:16px; padding:16px 24px; align-items:start; }
+  main { display:grid; grid-template-columns:290px 1fr; gap:16px; padding:16px 24px; align-items:start; }
   @media (max-width:1050px) { main { grid-template-columns:1fr; } }
   section { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; }
   h2 { margin:0 0 12px; font-size:15px; }
@@ -56,7 +56,6 @@
     <input id="alpha" type="range" min="0" max="1" step="0.1" value="0.5">
     <div class="row"><span id="alphaTxt">0,5 : 0,5</span><span>energi : protein</span></div>
     <button id="go">Susun menu</button>
-    <p class="small" id="meta"></p>
   </section>
 
   <section id="result">
@@ -64,10 +63,6 @@
     <div id="out" class="empty">Atur parameter lalu klik “Susun menu”.</div>
   </section>
 
-  <section id="compare">
-    <h2>Pembanding metode</h2>
-    <div id="cmp" class="empty">Menunggu hasil…</div>
-  </section>
 </main>
 
 <script>
@@ -80,7 +75,6 @@ async function init() {
   const [k, p] = await Promise.all([fetch("/kabkota").then(r => r.json()), fetch("/preset").then(r => r.json())]);
   $("kab").innerHTML = k.daftar.map(x => `<option>${esc(x)}</option>`).join("");
   $("usia").innerHTML = Object.entries(p.preset).map(([id, v]) => `<option value="${id}">${esc(v.label)}</option>`).join("");
-  $("meta").textContent = "Harga beras per kab/kota: " + k.tanggal_harga_beras + ". Bahan lain memakai harga provinsi. " + p.catatan;
 }
 $("alpha").oninput = () => {
   const a = +$("alpha").value;
@@ -111,32 +105,12 @@ function renderMenu(m) {
     ${m.peringatan.map(w => `<div class="note">⚠ ${esc(w)}</div>`).join("")}`;
 }
 
-function renderCmp(e, dpVal) {
-  const get = n => e.metode.find(x => x.metode.startsWith(n));
-  const rows = [["DP (eksak)", get("DP")], ["Brute force", get("Brute")], ["Greedy", get("Greedy")], ["Acak (rata-rata)", get("Acak")]];
-  const max = Math.max(...rows.map(r => (r[1] && r[1].nilai_gizi) || 0), 0.0001);
-  const bars = rows.map(([lab, x], i) => {
-    if (!x || !x.layak || x.nilai_gizi == null) return `<div class="bar alt"><div class="lab"><span>${lab}</span><span>tidak layak</span></div></div>`;
-    return `<div class="bar ${i >= 2 ? "alt" : ""}"><div class="lab"><span>${lab}</span><span>${num(x.nilai_gizi, 4)}</span></div>
-      <div class="track"><div class="fill" style="width:${x.nilai_gizi / max * 100}%"></div></div></div>`;
-  }).join("");
-  const eq = e.dp_sama_dengan_bruteforce;
-  return `${bars}
-    <p class="small">Nilai gizi = α·energi/target + β·protein/target (makin tinggi makin baik).</p>
-    <div class="badges">
-      ${eq === null ? "" : `<span class="badge ${eq ? "" : "no"}">${eq ? "✓ DP = brute force" : "✗ DP ≠ brute force"}</span>`}
-      ${e.selisih_vs_greedy_persen == null ? "" : `<span class="badge">DP +${e.selisih_vs_greedy_persen}% vs greedy</span>`}
-      ${e.selisih_vs_acak_persen == null ? "" : `<span class="badge">DP +${e.selisih_vs_acak_persen}% vs acak</span>`}
-    </div>`;
-}
-
 $("go").onclick = async () => {
   const body = { budget: +$("budget").value, kabupaten_kota: $("kab").value, usia: $("usia").value, alpha: +$("alpha").value };
   $("go").disabled = true;
   try {
-    const [m, e] = await Promise.all([post("/menu", body), post("/evaluasi", body)]);
+    const m = await post("/menu", body);
     $("out").className = ""; $("out").innerHTML = renderMenu(m);
-    $("cmp").className = ""; $("cmp").innerHTML = renderCmp(e);
   } catch (err) {
     $("out").className = ""; $("out").innerHTML = `<div class="err">${esc(err.message)}</div>`;
   } finally { $("go").disabled = false; }

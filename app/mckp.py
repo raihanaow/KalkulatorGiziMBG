@@ -1,25 +1,3 @@
-"""
-mckp.py  --  Optimasi menu MBG sebagai Multiple-Choice Knapsack (MCKP) dengan DP bottom-up.
-
-Jalankan:  python mckp.py [dataset_mbg_final.csv]
-
-Model
-  maksimalkan  V = alpha * E/E_target + beta * P/P_target
-  dengan       biaya <= anggaran, E_min <= E <= E_max, P >= P_min,
-               min_select <= jumlah bahan terpilih per kelompok <= max_select
-
-Catatan desain DP (beda sedikit dari proposal, hasilnya tetap EKSAK):
-  Proposal: DP[g, c, e, p] boolean (4 dimensi).
-  Di sini : DP[g][c][e] = protein MAKSIMUM yang bisa dicapai.
-  Alasan  : untuk (c, e) yang sama, protein lebih besar SELALU lebih baik
-            (nilai V naik, dan syarat P >= P_min makin mudah) -> dimensi p dapat dibuang
-            tanpa kehilangan optimalitas. Tabel jauh lebih kecil -> jauh lebih cepat.
-
-Diskretisasi (dipakai SAMA oleh DP, brute force, MILP, greedy, acak):
-  biaya   : ceil(biaya / cost_res)   (pembulatan ke atas -> anggaran tidak pernah terlampaui)
-  energi  : round(kkal)              (1 kkal)
-  protein : round(gram * 10)         (0,1 g)
-"""
 import itertools
 import math
 import random
@@ -31,18 +9,18 @@ import numpy as np
 import pandas as pd
 
 
-# ----------------------------------------------------------------------------- parameter
+#parameter
 @dataclass
 class Params:
     budget: int = 15000
-    e_min: float = 500      # ASUMSI sementara -> ganti dengan pedoman BGN / AKG
-    e_max: float = 700      # ASUMSI sementara
-    p_min: float = 18       # ASUMSI sementara (gram)
-    e_target: float = 600   # ASUMSI: normalisasi nilai gizi
-    p_target: float = 20    # ASUMSI
+    e_min: float = 500      
+    e_max: float = 700      
+    p_min: float = 18       
+    e_target: float = 600   
+    p_target: float = 20    
     alpha: float = 0.5
     beta: float = 0.5
-    cost_res: int = 100     # satuan biaya diskret (Rp)
+    cost_res: int = 100     
 
 
 @dataclass
@@ -50,10 +28,10 @@ class Item:
     idx: int
     name: str
     group: str
-    cost: int       # Rp asli
-    energy: float   # kkal asli
-    protein: float  # gram asli
-    c: int = 0      # diskret
+    cost: int      
+    energy: float   
+    protein: float  
+    c: int = 0      
     e: int = 0
     p: int = 0
 
@@ -79,7 +57,7 @@ def value(e_units, p_units, prm: Params):
 
 
 def _units(prm):
-    C = prm.budget // prm.cost_res          # kapasitas biaya (unit); item dibulatkan ke atas
+    C = prm.budget // prm.cost_res          # kapasitas biaya item dibulatkan ke atas
     E = int(prm.e_max)
     Pmin = int(math.ceil(prm.p_min * 10 - 1e-9))
     return C, E, Pmin
@@ -104,7 +82,7 @@ def group_options(items, limits, prm):
     return opts
 
 
-# ----------------------------------------------------------------------------- hasil
+#hasil
 def make_result(method, items, sel, prm, t_ms=None):
     if sel is None:
         return {"method": method, "feasible": False, "time_ms": t_ms}
@@ -121,7 +99,7 @@ def feasible_units(c, e, p, prm):
     return c <= C and prm.e_min <= e <= E and p >= Pmin
 
 
-# ----------------------------------------------------------------------------- 1. DP
+#1. DP
 def solve_dp(items, limits, prm):
     t0 = time.perf_counter()
     C, E, Pmin = _units(prm)
@@ -142,7 +120,7 @@ def solve_dp(items, limits, prm):
             dview[better] = k
         dp = new
         decisions.append(dec)
-    # ---- pilih state akhir terbaik
+    #pilih state akhir terbaik
     cs, es = np.indices(dp.shape)
     ok = (dp >= Pmin) & (es >= prm.e_min) & (es <= E)
     if not ok.any():
@@ -151,7 +129,7 @@ def solve_dp(items, limits, prm):
     best = val.max()
     cand = np.argwhere(val >= best - 1e-12)
     c, e = min(map(tuple, cand), key=lambda t: (t[0], t[1]))   # tie-break: biaya terendah
-    # ---- backtracking
+    #backtracking
     sel = []
     for g in range(len(groups) - 1, -1, -1):
         k = decisions[g][c, e]
@@ -161,7 +139,7 @@ def solve_dp(items, limits, prm):
     return make_result("DP (MCKP)", items, sel, prm, (time.perf_counter() - t0) * 1000)
 
 
-# ----------------------------------------------------------------------------- 2. brute force
+#2. brute force
 def solve_bruteforce(items, limits, prm):
     t0 = time.perf_counter()
     groups = group_options(items, limits, prm)
@@ -176,7 +154,7 @@ def solve_bruteforce(items, limits, prm):
     return make_result("Brute force", items, best_sel, prm, (time.perf_counter() - t0) * 1000)
 
 
-# ----------------------------------------------------------------------------- 3. MILP (scipy)
+#3. MILP (scipy)
 def solve_milp(items, limits, prm):
     try:
         from scipy.optimize import Bounds, LinearConstraint, milp
@@ -200,7 +178,7 @@ def solve_milp(items, limits, prm):
     return make_result("MILP (scipy)", items, sel, prm, ms)
 
 
-# ----------------------------------------------------------------------------- 4. greedy
+#4. greedy
 def solve_greedy(items, limits, prm):
     """Greedy rasio nilai/biaya: penuhi min_select dulu, lalu tambah bahan rasio terbaik."""
     t0 = time.perf_counter()
@@ -232,7 +210,7 @@ def solve_greedy(items, limits, prm):
     return r
 
 
-# ----------------------------------------------------------------------------- 5. acak
+#5. acak
 def solve_random(items, limits, prm, trials=2000, seed=42):
     rng = random.Random(seed)
     C, E, Pmin = _units(prm)
@@ -256,7 +234,7 @@ def solve_random(items, limits, prm, trials=2000, seed=42):
     return r
 
 
-# ----------------------------------------------------------------------------- pelaporan
+#pelaporan
 def show(r):
     if not r["feasible"]:
         print(f"  {r['method']:<24} TIDAK LAYAK")
