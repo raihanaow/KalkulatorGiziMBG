@@ -1,0 +1,22 @@
+bahan_id,nama_bahan,group_id,portion_g,min_select,max_select,bdd_persen,energi_kkal_per_100g,protein_g_per_100g,energy_kcal,protein_g,beli_g,harga_per_kg,tanggal_harga,unit_cost,status_gizi,status_harga
+2,Beras medium,pokok,75,1,1,100,357.0,8.4,267.75,6.3,75.0,13011.0,2026-11-23,976,TKPI_terverifikasi,siskaperbapo_provinsi
+3,Ketela pohon (singkong),pokok,150,1,1,75,154.0,1.0,231.0,1.5,200.0,5236.0,2026-11-23,1048,PERLU_VERIFIKASI,siskaperbapo_provinsi
+4,Beras premium,pokok,75,1,1,100,357.0,8.4,267.75,6.3,75.0,15080.0,2026-11-23,1131,TKPI_terverifikasi,siskaperbapo_provinsi
+5,Kentang,pokok,150,1,1,85,62.0,2.1,93.0,3.15,176.5,15168.0,2026-11-23,2678,PERLU_VERIFIKASI,siskaperbapo_provinsi
+6,Telur ayam ras,hewani,50,1,2,89,154.0,12.4,77.0,6.2,56.2,23388.0,2026-11-23,1315,TKPI_terverifikasi,siskaperbapo_provinsi
+7,Ikan teri asin kering,hewani,25,1,2,100,170.0,33.4,42.5,8.35,25.0,78267.0,2026-11-23,1957,PERLU_VERIFIKASI,siskaperbapo_provinsi
+8,Ikan tongkol,hewani,50,1,2,80,100.0,13.7,50.0,6.85,62.5,35305.0,2026-11-23,2207,PERLU_VERIFIKASI,siskaperbapo_provinsi
+9,Ikan bandeng,hewani,50,1,2,80,129.0,20.0,64.5,10.0,62.5,35977.0,2026-11-23,2249,PERLU_VERIFIKASI,siskaperbapo_provinsi
+10,Ikan cakalang,hewani,50,1,2,80,113.0,22.0,56.5,11.0,62.5,36219.0,2026-11-23,2264,PERLU_VERIFIKASI,siskaperbapo_provinsi
+11,Ikan kembung,hewani,50,1,2,80,103.0,22.0,51.5,11.0,62.5,36528.0,2026-11-23,2283,PERLU_VERIFIKASI,siskaperbapo_provinsi
+12,Telur ayam kampung,hewani,50,1,2,87,174.0,10.8,87.0,5.4,57.5,45710.0,2026-11-23,2629,TKPI_terverifikasi,siskaperbapo_provinsi
+13,Daging ayam ras,hewani,50,1,2,58,298.0,18.2,149.0,9.1,86.2,34257.0,2026-11-23,2953,TKPI_terverifikasi,siskaperbapo_provinsi
+14,Daging sapi paha belakang,hewani,50,1,2,100,201.0,18.8,100.5,9.4,50.0,135650.0,2026-11-23,6783,TKPI_terverifikasi,siskaperbapo_provinsi
+15,Tempe kedelai,nabati,50,0,1,100,201.0,20.8,100.5,10.4,50.0,19516.5,2026-11-23,976,TKPI_terverifikasi,proxy_kedelai_x1.5
+16,Tahu,nabati,50,0,1,100,80.0,10.9,40.0,5.45,50.0,19516.5,2026-11-23,976,TKPI_terverifikasi,proxy_kedelai_x1.5
+17,Kacang hijau,nabati,50,0,1,100,323.0,22.9,161.5,11.45,50.0,27125.0,2026-11-23,1357,PERLU_VERIFIKASI,siskaperbapo_provinsi
+18,Kacang tanah,nabati,50,0,1,100,525.0,27.9,262.5,13.95,50.0,40209.0,2026-11-23,2011,TKPI_terverifikasi,siskaperbapo_provinsi
+19,Tomat,sayur,50,1,2,95,20.0,1.0,10.0,0.5,52.6,9512.0,2026-11-23,501,PERLU_VERIFIKASI,siskaperbapo_provinsi
+20,Kol / kubis,sayur,50,1,2,90,25.0,1.7,12.5,0.85,55.6,11537.0,2026-11-23,642,PERLU_VERIFIKASI,siskaperbapo_provinsi
+21,Wortel,sayur,50,1,2,80,36.0,1.0,18.0,0.5,62.5,14574.0,2026-11-23,911,TKPI_terverifikasi,siskaperbapo_provinsi
+22,Buncis,sayur,50,1,2,90,34.0,2.4,17.0,1.2,55.6,16608.0,2026-11-23,924,TKPI_terverifikasi,siskaperbapo_provinsi
