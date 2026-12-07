@@ -96,7 +96,7 @@ with tab_menu:
             "kelompok": "Kelompok", "nama": "Bahan", "porsi_g": "Porsi (g)", "beli_g": "Beli (g)",
             "biaya": "Biaya (Rp)", "energi_kkal": "Energi (kkal)", "protein_g": "Protein (g)",
             "status_gizi": "Status gizi", "status_harga": "Status harga"})
-        st.dataframe(df, use_container_width=True, hide_index=True)
+        st.dataframe(df, width="stretch", hide_index=True)
 
         p = hasil["pemenuhan"]
         st.write(
@@ -128,7 +128,7 @@ with tab_eval:
                     "Waktu (ms)": m.get("waktu_ms"),
                     "Bahan": ", ".join(m["bahan"]) if m.get("bahan") else "",
                 })
-            st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+            st.dataframe(pd.DataFrame(rows), width="stretch", hide_index=True)
 
             a, b, c = st.columns(3)
             a.metric("DP = Brute force?", {True: "Ya", False: "Tidak", None: "-"}[ev["dp_sama_dengan_bruteforce"]])
@@ -145,4 +145,4 @@ with tab_eval:
 # ---------- tab 3: data bahan ----------
 with tab_bahan:
     st.write("Semua bahan yang dipakai solver. Bahan berstatus `PERLU_VERIFIKASI` belum dicocokkan dengan TKPI.")
-    st.dataframe(get_bahan(), use_container_width=True, hide_index=True)
+    st.dataframe(get_bahan(), width="stretch", hide_index=True)
