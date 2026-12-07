@@ -2,16 +2,15 @@
 
 Purwarupa sistem penyusun menu Makan Bergizi Gratis (MBG) per porsi. Memaksimalkan nilai gizi
 (energi + protein) dengan batas anggaran bahan baku, memakai **Multiple-Choice Knapsack + DP bottom-up**
-(solusi eksak). Dibungkus REST API (FastAPI), antarmuka web, dan Docker.
+(solusi eksak). Antarmukanya dibuat dengan **Streamlit** dan seluruh logika ditulis dalam Python.
 
 ## Struktur
 
 ```
+streamlit_app.py     antarmuka web (Streamlit), 3 tab: menu optimal, evaluasi, data bahan
 app/
-  mckp.py        algoritma: DP, brute force, MILP, greedy, acak
-  service.py     data, harga beras per kab/kota, format hasil
-  main.py        REST API (FastAPI)
-  static/index.html   antarmuka demo (3 panel)
+  mckp.py            algoritma: DP, brute force, MILP, greedy, acak
+  service.py         data, harga beras per kab/kota, format hasil
 data/
   dataset_mbg_final.csv          21 bahan (gizi per porsi + harga 23 Nov 2026)
   harga_beras_kabkota_jatim.csv  harga beras 39 kab/kota
@@ -19,19 +18,22 @@ tests/test_core.py   21 uji otomatis
 Dockerfile, requirements*.txt
 ```
 
+`streamlit_app.py` memanggil fungsi di `app/service.py` secara langsung, tanpa lapisan API.
+
 ## Menjalankan
 
-**Lokal**
+**Lokal / GitHub Codespaces**
 ```bash
 pip install -r requirements.txt
-uvicorn app.main:app --port 8080
-# buka http://localhost:8080  (UI)   dan   http://localhost:8080/docs  (Swagger)
+streamlit run streamlit_app.py
+# buka http://localhost:8501
 ```
 
-**Docker** (juga jalan di Google Cloud Shell; pakai Web Preview port 8080)
+**Docker**
 ```bash
 docker build -t mbg-knapsack .
 docker run --rm -p 8080:8080 mbg-knapsack
+# buka http://localhost:8080
 ```
 
 **Uji otomatis**
@@ -41,24 +43,24 @@ python -m unittest discover -s tests -v      # atau: pytest -v
 python -m app.mckp data/dataset_mbg_final.csv   # laporan perbandingan + benchmark
 ```
 
-## Endpoint
+Catatan: 4 dari 21 uji (uji lapisan API) otomatis dilewati karena FastAPI sudah tidak dipakai.
 
-| Method | Path | Fungsi |
-|---|---|---|
-| GET | `/` | Antarmuka demo |
-| GET | `/health` | Cek hidup |
-| GET | `/kabkota` | Daftar 39 kab/kota |
-| GET | `/preset` | Preset kebutuhan gizi per usia |
-| GET | `/bahan` | Semua bahan + status verifikasi |
-| POST | `/menu` | Menu optimal (DP) |
-| POST | `/evaluasi` | DP vs brute force vs greedy vs acak |
+## Fitur antarmuka
 
-```bash
-curl -X POST localhost:8080/menu -H 'Content-Type: application/json' \
-  -d '{"budget":15000,"kabupaten_kota":"Kota Surabaya","usia":"sd_kelas_tinggi","alpha":0.5}'
-```
+| Bagian | Fungsi |
+|---|---|
+| Sidebar | Anggaran per porsi, kab/kota (harga beras), kelompok usia, bobot energi α, dan override batas gizi |
+| Tab **Menu optimal** | Menu hasil DP, total biaya, energi, protein, nilai gizi, status pemenuhan, dan peringatan data |
+| Tab **Evaluasi metode** | Perbandingan DP vs brute force vs greedy vs acak, beserta grafik nilai gizi |
+| Tab **Data bahan** | Seluruh bahan beserta status verifikasi gizi dan harga |
 
-Parameter opsional: `e_min`, `e_max`, `p_min` (override preset), `cost_res` (resolusi biaya DP, Rp).
+Parameter lanjutan di sidebar: `e_min`, `e_max`, `p_min` (override preset) dan resolusi biaya DP (Rp).
+
+## Deploy ke Streamlit Community Cloud
+
+1. Pastikan repo ini publik di GitHub dan `requirements.txt` berisi `pandas`, `numpy`, `streamlit`.
+2. Buka [share.streamlit.io](https://share.streamlit.io), masuk dengan akun GitHub, lalu klik **Create app**.
+3. Pilih repo, branch `main`, dan file utama `streamlit_app.py`, lalu klik **Deploy**.
 
 ## Catatan desain
 
