@@ -210,9 +210,9 @@ with tab_menu:
         st.progress(min(hasil["total_biaya"] / par["anggaran"], 1.0),
                     text=f"Anggaran terpakai: {rp(hasil['total_biaya'])} dari {rp(par['anggaran'])}")
         st.progress(min(p["energi_persen_target"] / 100, 1.0),
-                    text=f"Energi: {p['energi_persen_target']}% dari batas minimum")
+                    text=f"Energi: {p['energi_persen_target']}% dari target")
         st.progress(min(p["protein_persen_target"] / 100, 1.0),
-                    text=f"Protein: {p['protein_persen_target']}% dari batas minimum")
+                    text=f"Protein: {p['protein_persen_target']}% dari target")
 
         st.markdown(f"#### Menu terpilih ({len(hasil['menu'])} bahan)")
         st.markdown('<div class="item-grid">' + "".join(item_card(m) for m in hasil["menu"]) + "</div>",
