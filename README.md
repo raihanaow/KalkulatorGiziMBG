@@ -15,7 +15,7 @@ data/
   dataset_mbg_final.csv          21 bahan (gizi per porsi + harga 23 Nov 2026)
   harga_beras_kabkota_jatim.csv  harga beras 39 kab/kota
 tests/test_core.py   21 uji otomatis
-Dockerfile, requirements*.txt
+requirements*.txt
 ```
 
 `streamlit_app.py` memanggil fungsi di `app/service.py` secara langsung, tanpa lapisan API.
